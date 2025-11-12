@@ -58,20 +58,40 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Run Migrations
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root (copy from `.env.example`):
+
+```bash
+# On Windows
+copy .env.example .env
+
+# On Linux/Mac
+cp .env.example .env
+```
+
+Then edit `.env` and update the following:
+- `SECRET_KEY`: Generate a new secret key for production
+- `EMAIL_HOST_USER`: Your Brevo SMTP login email
+- `EMAIL_HOST_PASSWORD`: Your Brevo SMTP key
+- `DEFAULT_FROM_EMAIL`: Your verified sender email in Brevo
+
+**Note:** The `.env` file is already in `.gitignore` and won't be committed to version control.
+
+### 5. Run Migrations
 
 ```bash
 python manage.py makemigrations
 python manage.py migrate
 ```
 
-### 5. Create Superuser (Optional)
+### 6. Create Superuser (Optional)
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 6. Run Development Server
+### 7. Run Development Server
 
 ```bash
 python manage.py runserver

@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+from decouple import config, Csv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -9,12 +10,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-change-this-in-production-!@#$%^&*()'
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-in-production-!@#$%^&*()')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='', cast=Csv())
 
 
 # Application definition
@@ -67,8 +68,12 @@ WSGI_APPLICATION = 'raseed.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': config('DB_ENGINE', default='django.db.backends.sqlite3'),
+        'NAME': config('DB_NAME', default=str(BASE_DIR / 'db.sqlite3')),
+        'USER': config('DB_USER', default=''),
+        'PASSWORD': config('DB_PASSWORD', default=''),
+        'HOST': config('DB_HOST', default=''),
+        'PORT': config('DB_PORT', default=''),
     }
 }
 
@@ -125,34 +130,23 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'login'
 
-# Email Configuration - Brevo (formerly Sendinblue)
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp-relay.brevo.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+# Email Configuration 
+EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = config('EMAIL_HOST', default='smtp-relay.brevo.com')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 
 # IMPORTANT: For Brevo, EMAIL_HOST_USER should be your SMTP login email
 # This is different from your account email!
-EMAIL_HOST_USER = '99f1c6001@smtp-brevo.com'  # Your Brevo SMTP login
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 
 # EMAIL_HOST_PASSWORD should be your SMTP key (starts with xsmtpsib-)
 # Generate it from: Settings > SMTP & API > SMTP > Generate a new SMTP key
-# Make sure there are NO extra spaces before/after the key
-EMAIL_HOST_PASSWORD = 'xsmtpsib-6d8c698477e6542eca66bd1669ef86ead49bccce80351908d799ca6557ae344b-Rl7feuwDeE0fZSYW'
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 
 # DEFAULT_FROM_EMAIL must be a verified sender in Brevo
 # Verify it in: Settings > Senders
-DEFAULT_FROM_EMAIL = 'iftikharhira947@gmail.com'
-
-# To get your Brevo SMTP key:
-# 1. Login to Brevo: https://app.brevo.com/
-# 2. Go to Settings > SMTP & API
-# 3. Under "SMTP" section, click "Generate a new SMTP key"
-# 4. Copy the generated key and paste it above as EMAIL_HOST_PASSWORD
-# 5. Make sure the email address is verified in Brevo
-
-# For development/testing (to print emails to console instead):
-# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@raseed.com')
 
 # Django REST Framework settings
 REST_FRAMEWORK = {
