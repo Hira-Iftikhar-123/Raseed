@@ -5,20 +5,12 @@ from decouple import config, Csv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-in-production-!@#$%^&*()')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=True, cast=bool)
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='', cast=Csv())
-
-
-# Application definition
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -136,16 +128,10 @@ EMAIL_HOST = config('EMAIL_HOST', default='smtp-relay.brevo.com')
 EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
 EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 
-# IMPORTANT: For Brevo, EMAIL_HOST_USER should be your SMTP login email
-# This is different from your account email!
 EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 
-# EMAIL_HOST_PASSWORD should be your SMTP key (starts with xsmtpsib-)
-# Generate it from: Settings > SMTP & API > SMTP > Generate a new SMTP key
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 
-# DEFAULT_FROM_EMAIL must be a verified sender in Brevo
-# Verify it in: Settings > Senders
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@raseed.com')
 
 # Django REST Framework settings
