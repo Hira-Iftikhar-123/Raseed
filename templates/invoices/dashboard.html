@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">Total Clients</h6>
+                        <h2 class="text-white mb-0">{{ total_clients }}</h2>
+                    </div>
+                    <i class="bi bi-people fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">Total Items</h6>
+                        <h2 class="text-white mb-0">{{ total_items }}</h2>
+                    </div>
+                    <i class="bi bi-box-seam fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">Total Invoices</h6>
+                        <h2 class="text-white mb-0">{{ total_invoices }}</h2>
+                    </div>
+                    <i class="bi bi-file-earmark-text fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">Unpaid Invoices</h6>
+                        <h2 class="text-white mb-0">{{ unpaid_invoices }}</h2>
+                    </div>
+                    <i class="bi bi-exclamation-triangle fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-currency-dollar"></i> Total Revenue</h5>
+            </div>
+            <div class="card-body">
+                <h2 class="text-primary">${{ total_revenue|floatformat:2 }}</h2>
+                <p class="text-muted mb-0">From paid invoices</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'client_create' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle"></i> Add New Client
+                    </a>
+                    <a href="{% url 'item_create' %}" class="btn btn-outline-success">
+                        <i class="bi bi-plus-circle"></i> Add New Item
+                    </a>
+                    <a href="{% url 'invoice_create' %}" class="btn btn-outline-info">
+                        <i class="bi bi-plus-circle"></i> Create Invoice
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Recent Invoices</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_invoices %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Client</th>
+                                    <th>Date</th>
+                                    <th>Due Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in recent_invoices %}
+                                <tr>
+                                    <td>{{ invoice.invoice_number }}</td>
+                                    <td>{{ invoice.client.name }}</td>
+                                    <td>{{ invoice.date }}</td>
+                                    <td>{{ invoice.due_date }}</td>
+                                    <td>${{ invoice.total_amount|floatformat:2 }}</td>
+                                    <td>
+                                        {% if invoice.status == 'Paid' %}
+                                            <span class="badge bg-success">{{ invoice.status }}</span>
+                                        {% elif invoice.status == 'Unpaid' %}
+                                            <span class="badge bg-warning">{{ invoice.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ invoice.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'invoice_detail' invoice.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'invoice_list' %}" class="btn btn-primary">View All Invoices</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No invoices yet. <a href="{% url 'invoice_create' %}">Create your first invoice</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

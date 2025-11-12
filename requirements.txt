@@ -1,0 +1,7 @@
+Django>=4.2.0,<5.0
+djangorestframework>=3.14.0
+djangorestframework-simplejwt>=5.2.0
+# WeasyPrint is optional - install separately if you need PDF generation
+# WeasyPrint>=59.0
+# Note: WeasyPrint requires system dependencies. See installation guide:
+# https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation

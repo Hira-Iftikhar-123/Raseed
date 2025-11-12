@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0">{{ title }}</h4>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="id_client" class="form-label">Client *</label>
+                    {{ form.client }}
+                    {% if form.client.errors %}
+                        <div class="text-danger small">{{ form.client.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="id_due_date" class="form-label">Due Date *</label>
+                    {{ form.due_date }}
+                    {% if form.due_date.errors %}
+                        <div class="text-danger small">{{ form.due_date.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="id_tax_rate" class="form-label">Tax Rate (%)</label>
+                    <div class="input-group">
+                        {{ form.tax_rate }}
+                        <span class="input-group-text">%</span>
+                    </div>
+                    {% if form.tax_rate.errors %}
+                        <div class="text-danger small">{{ form.tax_rate.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="id_notes" class="form-label">Notes</label>
+                {{ form.notes }}
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save Invoice</button>
+                <a href="{% if invoice %}{% url 'invoice_detail' invoice.pk %}{% else %}{% url 'invoice_list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+
+        {% if invoice %}
+        <hr class="my-4">
+        <h5>Invoice Items</h5>
+        {% if invoice_items %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in invoice_items %}
+                        <tr>
+                            <td>{{ item.item.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ item.unit_price|floatformat:2 }}</td>
+                            <td>${{ item.total|floatformat:2 }}</td>
+                            <td>
+                                <a href="{% url 'invoice_remove_item' invoice.pk item.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        <a href="{% url 'invoice_add_item' invoice.pk %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Add Item
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

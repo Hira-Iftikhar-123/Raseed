@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Send Invoice via Email{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0">Send Invoice via Email</h4>
+    </div>
+    <div class="card-body">
+        <p>Send invoice <strong>{{ invoice.invoice_number }}</strong> to <strong>{{ invoice.client.email }}</strong>?</p>
+        <p class="text-muted">The invoice will be sent as a PDF attachment.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-envelope"></i> Send Email
+            </button>
+            <a href="{% url 'invoice_detail' invoice.pk %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

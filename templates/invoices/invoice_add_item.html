@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Add Item to Invoice{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0">Add Item to Invoice {{ invoice.invoice_number }}</h4>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="id_item" class="form-label">Item *</label>
+                {{ form.item }}
+                {% if form.item.errors %}
+                    <div class="text-danger small">{{ form.item.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="mb-3">
+                <label for="id_quantity" class="form-label">Quantity *</label>
+                {{ form.quantity }}
+                {% if form.quantity.errors %}
+                    <div class="text-danger small">{{ form.quantity.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Add Item</button>
+                <a href="{% url 'invoice_detail' invoice.pk %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

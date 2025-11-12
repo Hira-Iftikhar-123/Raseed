@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 40px;
+            color: #333;
+        }
+        .header {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #667eea;
+            margin: 0;
+        }
+        .invoice-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .info-box {
+            flex: 1;
+        }
+        .info-box h3 {
+            margin-top: 0;
+            color: #667eea;
+            font-size: 16px;
+        }
+        .info-box p {
+            margin: 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #667eea;
+            color: white;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .summary {
+            margin-left: auto;
+            width: 300px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+        .summary-row.total {
+            border-top: 2px solid #667eea;
+            margin-top: 10px;
+            padding-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .status-paid {
+            background-color: #28a745;
+            color: white;
+        }
+        .status-unpaid {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .status-overdue {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>INVOICE</h1>
+        <p style="margin: 5px 0; color: #666;">Invoice #{{ invoice.invoice_number }}</p>
+    </div>
+
+    <div class="invoice-info">
+        <div class="info-box">
+            <h3>From:</h3>
+            <p><strong>{{ user.get_full_name|default:user.username }}</strong></p>
+            {% if user.email %}
+                <p>{{ user.email }}</p>
+            {% endif %}
+        </div>
+        <div class="info-box">
+            <h3>To:</h3>
+            <p><strong>{{ invoice.client.name }}</strong></p>
+            {% if invoice.client.company_name %}
+                <p>{{ invoice.client.company_name }}</p>
+            {% endif %}
+            <p>{{ invoice.client.email }}</p>
+            {% if invoice.client.address %}
+                <p>{{ invoice.client.address|linebreaks }}</p>
+            {% endif %}
+        </div>
+        <div class="info-box">
+            <h3>Invoice Details:</h3>
+            <p><strong>Date:</strong> {{ invoice.date|date:"F d, Y" }}</p>
+            <p><strong>Due Date:</strong> {{ invoice.due_date|date:"F d, Y" }}</p>
+            <p><strong>Status:</strong> 
+                <span class="status-badge status-{{ invoice.status|lower }}">
+                    {{ invoice.status }}
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th class="text-right">Quantity</th>
+                <th class="text-right">Unit Price</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice_items %}
+            <tr>
+                <td>
+                    <strong>{{ item.item.name }}</strong>
+                    {% if item.item.description %}
+                        <br><small style="color: #666;">{{ item.item.description }}</small>
+                    {% endif %}
+                </td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-right">${{ item.unit_price|floatformat:2 }}</td>
+                <td class="text-right">${{ item.total|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary" style="margin-left: auto;">
+        <div class="summary-row">
+            <span>Subtotal:</span>
+            <strong>${{ invoice.subtotal|floatformat:2 }}</strong>
+        </div>
+        <div class="summary-row">
+            <span>Tax ({{ invoice.tax_rate }}%):</span>
+            <strong>${{ invoice.tax_amount|floatformat:2 }}</strong>
+        </div>
+        <div class="summary-row total">
+            <span>Total:</span>
+            <span>${{ invoice.total_amount|floatformat:2 }}</span>
+        </div>
+    </div>
+
+    {% if invoice.notes %}
+    <div style="margin-top: 30px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+        <h3 style="margin-top: 0; color: #667eea; font-size: 16px;">Notes:</h3>
+        <p style="margin: 0;">{{ invoice.notes|linebreaks }}</p>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Thank you for your business!</p>
+        <p>This is an automated invoice generated by Raseed Invoice & Billing System</p>
+    </div>
+</body>
+</html>
+
